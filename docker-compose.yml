@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  ecommerce-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BalanceManagement__BaseUrl=https://balance-management-pi44.onrender.com
+      - BalanceManagement__TimeoutSeconds=30
+      - BalanceManagement__RetryCount=3
+      - BalanceManagement__CircuitBreakerThreshold=5
+      - BalanceManagement__CircuitBreakerDurationSeconds=30
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
